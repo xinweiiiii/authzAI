@@ -3,6 +3,10 @@
 | Directory | What it is |
 |---|---|
 | `e2e-notebook/` | **Start here.** One notebook that walks the whole product from a customer's side — register, enroll, consent, delegate, call a privileged tool, get injected, audit it, gate CI, revoke, survive an outage — using only the SDK. Runs against `docker compose up -d` and nothing else. |
+| `langgraph/` | A LangGraph multi-agent graph with a check before every delegation and tool call. An injected instruction in a knowledge-base article leads to a privileged call, refused as `TAINTED_INTO_PRIVILEGED`. Scripted, no API key. |
+| `mcp-server/` | Protect an MCP server you own: one middleware on the official SDK's `MCPServer` that admits a tool call only with a grant, the agent's identity and, for a privileged tool, a transaction token bound to its arguments. |
+| `mcp-oauth/` | A standard MCP client authenticating to the connector proxy with OAuth 2.1, with no Agentic Auth code on the client side. |
+| `embedded/` | The ten-line quickstart: the whole control plane in-process. |
 | `phase4-e2e/` | The same Phase 4 ground, driven from the shell against a real uvicorn process: separate scripts per concern, for poking at one thing at a time. |
 | `drift-fixture/` | Manifests and recorded traces used by the drift-check tests and `agentic-auth drift check`. |
 | `kb-search-agent.{yaml,json}` | Single example manifests (below). |
