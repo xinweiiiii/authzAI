@@ -104,6 +104,19 @@ def test_the_control_plane_app_still_builds_without_the_sdk() -> None:
     assert "APP_BUILDS" in result.stdout, result.stderr
 
 
+def test_the_sidecar_app_imports_without_the_sdk() -> None:
+    """Typing the span parent with `opentelemetry.context.Context` under TYPE_CHECKING must
+    not turn `opentelemetry` into a runtime import for the sidecar."""
+    result = _run(
+        """
+        from agentic_auth.sidecar import app
+        assert hasattr(app, "build_app")
+        print("SIDECAR_IMPORTED")
+        """
+    )
+    assert "SIDECAR_IMPORTED" in result.stdout, result.stderr
+
+
 def test_tracer_is_a_noop_without_the_sdk() -> None:
     """Call sites use `with tracer().start_as_current_span(...)` unconditionally, so the no-op
     must support the context-manager protocol rather than being None."""

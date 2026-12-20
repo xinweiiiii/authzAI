@@ -15,6 +15,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from dataclasses import asdict
+from typing import TYPE_CHECKING
 
 import httpx
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
@@ -31,6 +32,9 @@ from agentic_auth.services.metrics import build_pep_metrics
 from agentic_auth.sidecar.config import RESERVED_PATH_PREFIX, SidecarConfig
 from agentic_auth.sidecar.enforce import Allow, Blocked, Observed, enforce
 from agentic_auth.sidecar.identity import load_identity
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from opentelemetry.context import Context
 
 logger = logging.getLogger(__name__)
 
@@ -300,7 +304,7 @@ def build_app(config: SidecarConfig, client: httpx.AsyncClient | None = None) ->
 
     def _emit_forward_span(
         *,
-        parent: object,
+        parent: Context | None,
         method: str,
         classification: pep_telemetry.Classification,
         session_id: str | None,
