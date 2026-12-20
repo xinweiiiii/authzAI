@@ -8,6 +8,15 @@ versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **LangGraph and MCP server examples.** `examples/langgraph` runs a three-agent LangGraph
+  graph with the `HopContext` in the graph state and every tool call authorized before it
+  is dispatched. An injected instruction in a knowledge-base article leads to
+  `terminate_account`, which is refused as `TAINTED_INTO_PRIVILEGED` and never reaches the
+  tool. `examples/mcp-server` protects an MCP server built with the official Python SDK: a
+  middleware runs `Verifier.admit()` on every `tools/call`, refusing a missing grant, a
+  stolen grant, a grant for another tool, changed arguments and a replayed transaction
+  token. Both run offline with no API key: `pip install 'authzai[examples]'`.
+
 - **Check a manifest without storing it.** `POST /v1/manifests?dry_run=true` runs the same
   validation, capability discovery and reconciliation as a submission, then stops: no
   version, no reconciliation report, no recompile. It answers `200` with
