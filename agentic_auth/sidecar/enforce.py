@@ -261,13 +261,17 @@ async def enforce(
 
     ``resolved`` lets a caller supply an already-matched route. The sidecar omits it and
     resolves from its own single-agent ``upstream_map``; the gateway passes the result of
-    its shared, agent-keyed table.
+    its shared, agent-keyed table. Omitting it with any config but a ``SidecarConfig``
+    raises ``TypeError``.
 
     ``timer`` records per-stage latency. It defaults to a timer with no
     metrics attached, so every call site works unchanged and no branch is needed below.
     """
     timer = timer if timer is not None else StageTimer(None)
     if resolved is None:
+        # Only the sidecar's config can match a path. Any other caller has its own table.
+        if not isinstance(config, SidecarConfig):
+            raise TypeError(f"{type(config).__name__} cannot match a path: pass `resolved`")
         resolved = _resolve_call(config, path, headers)
     if isinstance(resolved, JSONResponse):
         return _local(resolved, None, _reason_of(resolved))
