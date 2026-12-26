@@ -13,7 +13,8 @@ no repository secrets.
 ## One-time setup
 
 - On PyPI and TestPyPI, add a **trusted publisher** for `authzai`:
-  - owner `xinweiiiii`, repository `agentic-auth`
+  - owner `xinweiiiii`, repository `authzAI`. PyPI matches the repository's current name, so
+    renaming the repository means adding a new publisher before the next release.
   - workflow `release.yml`, environment `release`
 - In the repository settings, create the environment **`release`**, with the maintainers as
   required reviewers. The publish job waits for that approval.
@@ -56,12 +57,13 @@ Every publishing step is safe to re-run:
 ## Checking a release you downloaded
 
 ```bash
-gh release download vX.Y.Z --repo xinweiiiii/agentic-auth -D authzai-X.Y.Z && cd authzai-X.Y.Z
+gh release download vX.Y.Z --repo xinweiiiii/authzAI -D authzai-X.Y.Z && cd authzai-X.Y.Z
 sha256sum -c SHA256SUMS
 
-# Was this built by this repository's release workflow, from this tag?
-gh attestation verify authzai-X.Y.Z-py3-none-any.whl --repo xinweiiiii/agentic-auth
-gh attestation verify oci://ghcr.io/xinweiiiii/agentic-auth:X.Y.Z --repo xinweiiiii/agentic-auth
+# Was this built by this repository's release workflow, from this tag? Releases up to 0.5.0
+# were signed before the repository was renamed: use --repo xinweiiiii/agentic-auth for those.
+gh attestation verify authzai-X.Y.Z-py3-none-any.whl --repo xinweiiiii/authzAI
+gh attestation verify oci://ghcr.io/xinweiiiii/agentic-auth:X.Y.Z --repo xinweiiiii/authzAI
 ```
 
 To install on a machine with no access to PyPI, download the dependencies on a machine that
