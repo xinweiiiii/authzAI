@@ -31,6 +31,13 @@ versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- **Enforcement points refused every call without the `otel` extra.** The sidecar, gateway and
+  MCP connector proxy imported OpenTelemetry while adding trace headers to the decision
+  request. Installed as `authzai[server]`, that import failed and each call was refused as
+  `PDP_UNAVAILABLE`; a call that arrived with a `traceparent` header failed with a 500. Trace
+  propagation is now skipped when the extra is absent. On 0.5.0, install
+  `authzai[server,otel]`; telemetry can stay disabled.
+
 - **Telemetry turned itself off on OpenTelemetry 1.46.** OpenTelemetry Python 1.46 took
   `LoggingHandler` out of the SDK (into `opentelemetry-instrumentation-logging`) and moved
   the logs SDK from `opentelemetry.sdk._logs` to `opentelemetry.sdk.logs`. A fresh install of
