@@ -55,7 +55,7 @@ asyncio.run(main())
 Run it yourself:
 
 ```bash
-git clone https://github.com/xinweiiiii/agentic-auth && cd agentic-auth
+git clone https://github.com/xinweiiiii/authzAI && cd authzAI
 pip install -e '.[embedded]'
 python examples/embedded/readme_demo.py
 ```
@@ -123,7 +123,7 @@ The same refusal against a real deployment: PostgreSQL, Redis and the HTTP API. 
 Docker and Python 3.12+.
 
 ```bash
-git clone https://github.com/xinweiiiii/agentic-auth && cd agentic-auth
+git clone https://github.com/xinweiiiii/authzAI && cd authzAI
 docker compose up -d                       # PostgreSQL + Redis
 python -m venv .venv && source .venv/bin/activate
 pip install -e '.[dev,otel]'
