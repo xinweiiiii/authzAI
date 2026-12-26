@@ -22,7 +22,9 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/${{ github.repository }}
+  # Written out, not taken from github.repository: the repository is authzAI, and an image name
+  # must be lowercase. It is also the name every published version and the docs already use.
+  IMAGE: ghcr.io/xinweiiiii/agentic-auth
 
 jobs:
   build:
