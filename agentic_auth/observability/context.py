@@ -48,12 +48,21 @@ CAUSE_BAGGAGE_DROPPED = "baggage_dropped"
 
 
 @lru_cache(maxsize=1)
-def _propagator() -> Any:
-    """Deliberately not the global propagator — see rule 1 above — and deliberately built
+def _propagator() -> Any | None:
+    """The W3C propagator, or ``None`` when the OpenTelemetry extra is not installed.
+
+    Deliberately not the global propagator — see rule 1 above — and deliberately built
     lazily: the OpenTelemetry API is an optional extra, so nothing in this package may import
     it at module scope. The gate (the suite passing with the extra uninstalled) is what
-    enforces that."""
-    from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+    enforces that.
+
+    The import must not raise either. ``inject`` runs inside the enforcement points' decision
+    step, where any exception means "refuse the call", so a missing optional extra would block
+    every call an agent makes."""
+    try:
+        from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+    except ImportError:
+        return None
 
     return TraceContextTextMapPropagator()
 
@@ -83,7 +92,8 @@ def extract_parent(
     """Resolve the parent context for a span, from the caller's headers or from the session.
 
     Returns ``None`` when there is neither usable inbound context nor a session id, which leaves
-    the SDK to start a fresh random root — correct for a call that belongs to no session.
+    the SDK to start a fresh random root — correct for a call that belongs to no session. Also
+    returns ``None`` when the OpenTelemetry extra is not installed: there is no span to parent.
 
     ``propagate.extract`` returns a context with no valid span context when ``traceparent`` is
     malformed, rather than raising, so the fallback would be silent. We detect it deliberately
@@ -96,13 +106,17 @@ def extract_parent(
             _record(metrics, CAUSE_BAGGAGE_DROPPED)
             break
 
+    propagator = _propagator()
+    if propagator is None:
+        return None
+
     raw = headers.get(TRACEPARENT) or headers.get("Traceparent")
     if raw:
         # Only traceparent is passed to the propagator. tracestate is not forwarded even though
         # the W3C propagator would accept it, so a caller cannot seed vendor state.
         from opentelemetry import trace as trace_api
 
-        context = _propagator().extract({TRACEPARENT: raw})
+        context = propagator.extract({TRACEPARENT: raw})
         span_context = trace_api.get_current_span(context).get_span_context()
         if span_context.is_valid:
             return context
@@ -118,11 +132,14 @@ def extract_parent(
 
 
 def inject(headers: dict[str, str]) -> dict[str, str]:
-    """Add ``traceparent`` for an outbound call the SDK controls.
+    """Add ``traceparent`` for an outbound call the SDK controls. A no-op when the
+    OpenTelemetry extra is not installed.
 
     Only trace context goes out — no baggage, no tracestate. The sidecar's **upstream** leg needs
     no help: ``traceparent`` is not a hop-by-hop header and is deliberately absent from
     ``_SKIP_REQUEST_HEADERS`` in ``agentic_auth/sidecar/app.py``, so it already passes through.
     """
-    _propagator().inject(headers)
+    propagator = _propagator()
+    if propagator is not None:
+        propagator.inject(headers)
     return headers
