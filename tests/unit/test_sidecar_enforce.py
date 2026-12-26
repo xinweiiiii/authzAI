@@ -6,11 +6,13 @@ client-side, so an integration test cannot present most of the shapes uvicorn wi
 
 from __future__ import annotations
 
+import httpx
 import pytest
 from starlette.responses import JSONResponse
 
+from agentic_auth.gateway.config import GatewayConfig
 from agentic_auth.sidecar.config import SidecarConfig, Upstream
-from agentic_auth.sidecar.enforce import _has_traversal, _resolve_call
+from agentic_auth.sidecar.enforce import _has_traversal, _resolve_call, enforce
 
 
 def _config() -> SidecarConfig:
@@ -55,6 +57,18 @@ def test_ordinary_paths_still_resolve(path: str) -> None:
     prefix, upstream, target, data_class = outcome
     assert prefix == "/kb"
     assert target == "mcp://kb.internal/search"
+
+
+async def test_a_config_without_routes_must_come_with_a_resolved_route() -> None:
+    """Only a `SidecarConfig` can match a path. A gateway caller that forgets `resolved`
+    gets an error that says so, and nothing is sent anywhere."""
+
+    def unexpected(request: httpx.Request) -> httpx.Response:
+        raise AssertionError(f"unexpected call to {request.url}")
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(unexpected)) as client:
+        with pytest.raises(TypeError, match="GatewayConfig.*resolved"):
+            await enforce(client, GatewayConfig("http://pdp"), path="/kb/search", headers={})
 
 
 # ---------------------------------------------------------------------------------------
