@@ -182,15 +182,15 @@ def tail(
     ),
     follow: bool = typer.Option(False, "--follow", "-f", help="Keep waiting for new rows"),
     poll: float = typer.Option(1.0, "--poll", help="Seconds between polls when caught up"),
-    agent: str | None = typer.Option(None, "--agent"),
-    outcome: str | None = typer.Option(None, "--outcome"),
-    deny_reason: str | None = typer.Option(None, "--deny-reason"),
-    target: str | None = typer.Option(None, "--target"),
-    data_class: str | None = typer.Option(None, "--data-class"),
-    policy_version: int | None = typer.Option(None, "--policy-version"),
-    base_url: str = typer.Option("http://localhost:8000", "--url"),
+    agent: str | None = typer.Option(None, "--agent", help="Only show decisions for this agent"),
+    outcome: str | None = typer.Option(None, "--outcome", help="Only show decisions with this outcome"),
+    deny_reason: str | None = typer.Option(None, "--deny-reason", help="Only show decisions denied for this reason"),
+    target: str | None = typer.Option(None, "--target", help="Only show decisions for this target"),
+    data_class: str | None = typer.Option(None, "--data-class", help="Only show decisions for this data class"),
+    policy_version: int | None = typer.Option(None, "--policy-version", help="Only show decisions made under this policy version"),
+    base_url: str = typer.Option("http://localhost:8000", "--url", help="Base URL of the agentic-auth server"),
     token: str = typer.Option(
-        ..., "--token", envvar=["AGENTIC_AUTH_AUDIT_READ_TOKEN", "AGENTIC_AUTH_ADMIN_TOKEN"]
+        ..., "--token", envvar=["AGENTIC_AUTH_AUDIT_READ_TOKEN", "AGENTIC_AUTH_ADMIN_TOKEN"], help="Audit read token (or set AGENTIC_AUTH_AUDIT_READ_TOKEN)"
     ),
 ) -> None:
     """Print audit decisions as JSON lines, oldest first, without ever skipping one.
@@ -238,9 +238,9 @@ def tail(
 def summary(
     since: str = typer.Option(..., "--since", help="ISO 8601 with a timezone"),
     until: str = typer.Option(..., "--until", help="ISO 8601 with a timezone"),
-    base_url: str = typer.Option("http://localhost:8000", "--url"),
+    base_url: str = typer.Option("http://localhost:8000", "--url", help="Base URL of the agentic-auth server"),
     token: str = typer.Option(
-        ..., "--token", envvar=["AGENTIC_AUTH_AUDIT_READ_TOKEN", "AGENTIC_AUTH_ADMIN_TOKEN"]
+        ..., "--token", envvar=["AGENTIC_AUTH_AUDIT_READ_TOKEN", "AGENTIC_AUTH_ADMIN_TOKEN"], help="Audit read token (or set AGENTIC_AUTH_AUDIT_READ_TOKEN)"
     ),
 ) -> None:
     """Decisions, denials, and denials by reason for a window of at most 90 days."""
